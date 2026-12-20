@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#101827">
   <meta name="description" content="YOUFIND aide à retrouver les objets perdus grâce à un QR code unique.">
   <title>YOUFIND — Retrouvez ce qui compte</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -24,8 +25,9 @@
     section{padding:55px 0}.section-title{text-align:center;font:700 36px 'Space Grotesk';letter-spacing:-1px;margin:0 0 12px}.section-sub{text-align:center;color:var(--muted);margin:0 auto 34px;max-width:620px;line-height:1.6}
     .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.step,.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:25px}.number{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#25365a;color:var(--cyan);font-weight:800}.step h3{margin:17px 0 8px}.step p{color:var(--muted);line-height:1.6;margin:0}
     .tools{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel h2{font:700 23px 'Space Grotesk';margin:0 0 8px}.panel>p{color:var(--muted);line-height:1.55}.field{width:100%;margin-top:13px;padding:14px 15px;border-radius:11px;border:1px solid var(--line);background:#0b1424;color:white;font:inherit;outline:none}.field:focus{border-color:var(--blue)}.panel button{width:100%;margin-top:13px}.result{display:none;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#0b1424;text-align:center}.result strong{display:block;font:700 27px 'Space Grotesk';letter-spacing:3px;margin:8px}.result canvas,.result img{display:block;margin:12px auto;background:white;padding:8px;border-radius:8px;max-width:100%}.notice{font-size:12px!important;color:#e5c98c!important}
+    .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.status{margin-top:12px;padding:12px;border-radius:10px;background:#0b1424;color:var(--cyan);font-size:13px;line-height:1.5}.message-list{display:grid;gap:10px;margin-top:14px}.message-card{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1424}.message-card small{color:var(--muted)}.hidden{display:none!important}
     footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-    @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding:60px 0 45px;gap:30px}.visual{max-width:420px;width:100%;margin:auto}.steps,.tools{grid-template-columns:1fr}.section-title{text-align:left}.section-sub{text-align:left;margin-left:0}.wrap{width:min(100% - 30px,600px)}h1{letter-spacing:-2px}}
+    @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding:60px 0 45px;gap:30px}.visual{max-width:420px;width:100%;margin:auto}.steps,.tools,.auth-grid{grid-template-columns:1fr}.section-title{text-align:left}.section-sub{text-align:left;margin-left:0}.wrap{width:min(100% - 30px,600px)}h1{letter-spacing:-2px}}
   </style>
 </head>
 <body>
@@ -60,50 +62,50 @@
       </section>
       <section id="outils">
         <h2 class="section-title">L'espace YOUFIND</h2>
-        <p class="section-sub">Voici les premiers outils de démonstration. La connexion sécurisée et les messages privés seront activés avec la base de données.</p>
+        <p class="section-sub">Crée ton compte, enregistre tes objets et échange des messages privés avec les personnes qui les retrouvent.</p>
+        <div class="panel" style="margin-bottom:18px"><h2>Mon compte</h2><div class="auth-grid"><div>
+          <input class="field" id="displayName" maxlength="60" placeholder="Ton prénom ou pseudo (inscription)">
+          <input class="field" id="email" type="email" autocomplete="email" placeholder="Adresse e-mail">
+          <input class="field" id="password" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)">
+          <div class="tools"><button class="primary" id="signup">Créer mon compte</button><button class="secondary" id="login">Se connecter</button></div>
+        </div><div><p>Connecte-toi pour enregistrer un objet ou envoyer un message. Ton numéro de téléphone n'est pas demandé ni affiché.</p><button class="secondary" id="logout">Se déconnecter</button><div class="status" id="authStatus">Vérification de la connexion…</div></div></div></div>
         <div class="tools">
-          <div class="panel">
-            <h2>Créer un QR code</h2>
-            <p>Générez un code de démonstration. Il ne sera pas encore enregistré en ligne.</p>
-            <input class="field" id="objectName" maxlength="40" placeholder="Nom de l’objet (ex. Sac à dos)">
-            <button class="primary" id="generate">Générer mon QR code</button>
-            <div class="result" id="qrResult"><span>Votre code de démonstration</span><strong id="newCode"></strong><div id="qr"></div><p class="notice">Prototype : ce code n’est pas encore relié à un compte.</p></div>
+          <div class="panel"><h2>Enregistrer un objet</h2><p>Ajoute un objet à ton compte. YOUFIND créera un code unique à 8 chiffres et son QR code.</p>
+            <input class="field" id="objectName" maxlength="80" placeholder="Nom de l’objet (ex. Sac à dos)">
+            <button class="primary" id="generate">Enregistrer et créer mon QR code</button>
+            <div class="result" id="qrResult"><span>Ton code YOUFIND</span><strong id="newCode"></strong><div id="qr"></div><p class="notice">Garde ce code avec ton objet. Il est enregistré dans ton compte.</p></div>
           </div>
-          <div class="panel">
-            <h2>J’ai trouvé un objet</h2>
-            <p>Entrez le code à 8 chiffres indiqué sur l’étiquette YOUFIND.</p>
-            <input class="field" id="searchCode" inputmode="numeric" maxlength="8" placeholder="Ex. 48291736">
-            <button class="primary" id="search">Rechercher un objet</button>
-            <div class="result" id="searchResult" style="display:block"><p class="notice">La recherche en ligne sera disponible après la mise en place de la base de données sécurisée.</p></div>
+          <div class="panel"><h2>J’ai trouvé un objet</h2><p>Entre le code à 8 chiffres de l’étiquette pour contacter son propriétaire.</p>
+            <input class="field" id="searchCode" inputmode="numeric" maxlength="8" placeholder="Code à 8 chiffres">
+            <button class="primary" id="search">Rechercher un objet</button><div class="result" id="searchResult"></div>
+            <div id="contactBox" class="hidden"><p id="foundLabel"></p><textarea class="field" id="messageBody" maxlength="2000" rows="4" placeholder="Écris un message au propriétaire…"></textarea><button class="primary" id="sendMessage">Envoyer un message privé</button></div>
           </div>
         </div>
+        <div class="panel" style="margin-top:18px"><h2>Mes messages</h2><p>Retrouve les messages envoyés et reçus sur tes objets.</p><button class="secondary" id="refreshMessages">Actualiser mes messages</button><div id="messages" class="message-list"><p class="notice">Connecte-toi pour consulter tes messages.</p></div></div>
+        <p class="notice">Ne partage jamais de mot de passe, d’adresse personnelle ou d’information privée dans un message. Signale à un adulte tout message inquiétant.</p>
       </section>
     </main>
     <footer><span>© 2026 YOUFIND · Retrouvez ce qui compte.</span><span>Vos coordonnées ne sont jamais affichées publiquement.</span></footer>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
-    const generate = document.getElementById('generate');
-    generate.addEventListener('click', () => {
-      const name = document.getElementById('objectName').value.trim();
-      if (!name) { alert('Indiquez le nom de votre objet.'); return; }
-      const code = String(Math.floor(10000000 + Math.random() * 90000000));
-      document.getElementById('newCode').textContent = code;
-      const qr = document.getElementById('qr');
-      qr.innerHTML = '';
-      if (window.QRCode) new QRCode(qr, {text: location.origin + location.pathname + '?code=' + code, width:160, height:160});
-      document.getElementById('qrResult').style.display = 'block';
-    });
-    document.getElementById('search').addEventListener('click', () => {
-      const code = document.getElementById('searchCode').value.trim();
-      if (!/^\d{8}$/.test(code)) { alert('Entrez un code composé de 8 chiffres.'); return; }
-      alert('La recherche sera activée lorsque YOUFIND sera connecté à sa base de données sécurisée.');
-    });
-    const params = new URLSearchParams(location.search);
-    if (params.has('code')) {
-      document.getElementById('searchCode').value = params.get('code').replace(/\D/g,'').slice(0,8);
-      document.getElementById('outils').scrollIntoView();
-    }
+    const SUPABASE_URL='https://kjmgegvyvakdvauiuhcn.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY='sb_publishable_e_0ohZND1niw6PL0XFUxXg_9BpGKewk';
+    const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    const el=id=>document.getElementById(id); let foundItem=null;
+    const status=(m,err=false)=>{el('authStatus').textContent=m;el('authStatus').style.color=err?'#ffadad':'var(--cyan)'};
+    async function getUser(){const {data:{user}}=await db.auth.getUser();return user}
+    async function updateAuth(){const u=await getUser();if(u){status('Connecté : '+u.email);el('logout').classList.remove('hidden');loadMessages()}else{status('Tu n’es pas connecté.');el('logout').classList.add('hidden')}}
+    el('signup').onclick=async()=>{const email=el('email').value.trim(),password=el('password').value,display_name=el('displayName').value.trim();if(!display_name||!email||password.length<6)return status('Renseigne un pseudo, un e-mail et un mot de passe de 6 caractères minimum.',true);const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name}}});if(error)return status(error.message,true);status(data.session?'Compte créé et connecté !':'Compte créé. Vérifie tes e-mails pour confirmer ton adresse, puis connecte-toi.');if(data.session)updateAuth()};
+    el('login').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el('email').value.trim(),password:el('password').value});if(error)return status(error.message,true);status('Connexion réussie !');updateAuth()};
+    el('logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error)status(error.message,true);else{status('Tu es déconnecté.');el('messages').textContent=''}};
+    function newCode(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(10000000+a[0]%90000000)}
+    el('generate').onclick=async()=>{const u=await getUser();if(!u)return status('Connecte-toi avant d’enregistrer un objet.',true);const label=el('objectName').value.trim();if(!label)return status('Indique le nom de ton objet.',true);let saved=null,error=null;for(let i=0;i<5;i++){const r=await db.from('items').insert({owner_id:u.id,code:newCode(),label}).select('id,code,label').single();if(!r.error){saved=r.data;break}error=r.error;if(error.code!=='23505')break}if(!saved)return status(error?.message||'Impossible d’enregistrer cet objet.',true);el('newCode').textContent=saved.code;el('qr').innerHTML='';if(window.QRCode)new QRCode(el('qr'),{text:location.origin+location.pathname+'?code='+saved.code,width:160,height:160});el('qrResult').style.display='block';status('Objet enregistré dans ton compte !')};
+    el('search').onclick=async()=>{const code=el('searchCode').value.trim();el('contactBox').classList.add('hidden');el('searchResult').style.display='block';if(!/^\\d{8}$/.test(code)){el('searchResult').textContent='Entre un code composé de 8 chiffres.';return}const {data,error}=await db.from('items').select('id,owner_id,label').eq('code',code).eq('active',true).maybeSingle();if(error||!data){el('searchResult').textContent='Aucun objet actif trouvé avec ce code.';return}foundItem=data;el('searchResult').textContent='Objet trouvé !';el('foundLabel').textContent='Objet : '+data.label;el('contactBox').classList.remove('hidden')};
+    el('sendMessage').onclick=async()=>{const u=await getUser();if(!u)return status('Connecte-toi pour envoyer un message.',true);if(!foundItem)return;if(u.id===foundItem.owner_id)return status('Tu es le propriétaire de cet objet.',true);const body=el('messageBody').value.trim();if(!body)return status('Écris un message avant de l’envoyer.',true);const {error}=await db.from('messages').insert({item_id:foundItem.id,sender_id:u.id,recipient_id:foundItem.owner_id,body});if(error)return status(error.message,true);el('messageBody').value='';status('Message envoyé au propriétaire !')};
+    async function loadMessages(){const u=await getUser();if(!u){el('messages').innerHTML='<p class="notice">Connecte-toi pour consulter tes messages.</p>';return}const {data,error}=await db.from('messages').select('id,item_id,sender_id,recipient_id,body,created_at').order('created_at',{ascending:false}).limit(50);if(error){el('messages').textContent=error.message;return}if(!data.length){el('messages').innerHTML='<p>Aucun message pour le moment.</p>';return}const ids=[...new Set(data.map(m=>m.item_id))],q=await db.from('items').select('id,label').in('id',ids),labels=Object.fromEntries((q.data||[]).map(i=>[i.id,i.label]));el('messages').innerHTML='';data.forEach(m=>{const c=document.createElement('article');c.className='message-card';const t=document.createElement('strong');t.textContent=(m.sender_id===u.id?'Envoyé':'Reçu')+' · '+(labels[m.item_id]||'Objet YOUFIND');const p=document.createElement('p');p.textContent=m.body;const d=document.createElement('small');d.textContent=new Date(m.created_at).toLocaleString('fr-FR');c.append(t,p,d);el('messages').append(c)})}
+    el('refreshMessages').onclick=loadMessages;db.auth.onAuthStateChange((_e,session)=>{if(session)updateAuth()});
+    const params=new URLSearchParams(location.search);if(params.has('code')){el('searchCode').value=params.get('code').replace(/\\D/g,'').slice(0,8);el('outils').scrollIntoView()}updateAuth();
   </script>
 </body>
 </html>
